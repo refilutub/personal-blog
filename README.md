@@ -39,4 +39,6 @@ The story of this visit.
 The region and country are highlighted automatically. A place can be opened once it has text or photos.
 Use `type: region` or `type: country` for an entry about a whole region or country, which gets no pin.
 
+Pushing to `master` deploys the site; see [deploy/README.md](deploy/README.md).
+
 `npm run map:data` rebuilds the shapes in `data/geo`. It is only needed when borders or region names change.
