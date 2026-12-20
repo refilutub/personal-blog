@@ -3,19 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "map:data": "node scripts/build-map-data.mjs",
+    "predev": "node scripts/copy-maplibre-worker.mjs",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
+    "publish-stories": "node --env-file-if-exists=.env.local scripts/publish-stories.mjs"
   },
   "dependencies": {
-    "@highcharts/map-collection": "^2.3.2",
-    "highcharts": "^12.4.0",
-    "highcharts-react-official": "^3.2.3",
     "lucide-react": "^0.553.0",
+    "maplibre-gl": "^6.23.0",
     "next": "^16.0.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",

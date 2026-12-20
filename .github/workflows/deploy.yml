@@ -82,6 +82,8 @@ jobs:
             IMAGE_URL="ghcr.io/${{ github.repository }}"
             CONTAINER_NAME="maaks-web"
             PORT_MAPPING="3001:3000"
+            # Stories and photos live here on the server, outside the image and outside git
+            CONTENT_HOST_DIR="$HOME/maaks-content"
 
             echo "Starting deployment..."
 
@@ -100,9 +102,11 @@ jobs:
 
             # 5. Run the new container
             echo "Starting new container"
+            mkdir -p "$CONTENT_HOST_DIR"
             docker run -d \
               --name $CONTAINER_NAME \
               -p $PORT_MAPPING \
+              -v "$CONTENT_HOST_DIR:/data/content:ro" \
               --restart always \
               $IMAGE_URL:latest
 

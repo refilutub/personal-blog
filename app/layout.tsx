@@ -14,6 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Link previews need full addresses.
+  metadataBase: new URL("https://maaks.me"),
   title: "maaks",
   description: "maaksik",
 };
