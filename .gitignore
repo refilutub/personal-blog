@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# copied from node_modules by scripts/copy-maplibre-worker.mjs
+/public/maplibre/
+
+# stories and photos are kept outside the project, see CONTENT_DIR in the README
+/content/

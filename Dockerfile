@@ -1,22 +1,34 @@
-FROM node:20-alpine AS build
+# ---- Build ----
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
-RUN apk add --no-cache libc6-compat
 
-COPY package.json ./
-RUN npm install --package-lock-only --no-audit --no-fund
-RUN npm ci
+# Install first, so this step is only repeated when the dependencies change.
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
 COPY . .
+# Collects only the files the server needs into .next/standalone, see next.config.ts.
+ENV BUILD_STANDALONE=1
 RUN npm run build
 
 
-# ---- Runtime stage (optional) ----
-FROM node:20-bookworm-slim AS runtime
+# ---- Run ----
+# Must be the same system as the build, because the image library (sharp) is compiled for it.
+FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/package.json /app/package-lock.json ./
-COPY --from=build /app/public ./public
-RUN npm ci --omit=dev
+ENV PORT=3000
+# Docker sets HOSTNAME to the container id, and the server would listen only there.
+ENV HOSTNAME=0.0.0.0
+# Stories and photos are not part of the image; mount their folder here.
+ENV CONTENT_DIR=/data/content
+
+# Owned by node, so the server can write resized images to .next/cache.
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/data ./data
+
+USER node
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
